@@ -16,9 +16,10 @@ from mysql.connector import connect
 
 
 def exercutar(): 
-  cadastrar_livro()
   listar_livros()
+  cadastrar_livro()
   apagar_livros()
+  editar_livros()
 
 
 
@@ -97,11 +98,9 @@ def editar_livros():
   cursor.close()
 
   if linhas == 0:
-    print("ID inexistente! Nenhum livro alterad")
+    print("ID inexistente! Nenhum livro alterado")
   else:
     print("Livro alterado com sucesso!")
-  
-
 
 
 
