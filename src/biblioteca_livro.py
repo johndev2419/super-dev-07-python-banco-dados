@@ -17,7 +17,7 @@ from mysql.connector import connect
 
 def exercutar(): 
   listar_livros()
-  cadastrar_livro()
+  # cadastrar_livro()
   # apagar_livros()
   # editar_livros()
 
@@ -89,7 +89,13 @@ def editar_livros():
   listar_livros()
 
   id_livros= input("Digite o ID do livro que deseja editar: ")
+
   titulo = input("Digite o novo titulo: ")
+  autor = input("Digite o novo autor: ")
+  preco = input("Digite o novo preço: ")
+  isbn = input("Ddigite o novo isbn: ")
+  descricao = input("Digite a nova descrição: ")
+
   conexao = connect(
        host = "127.0.0.1",
        port = "3306",
@@ -99,8 +105,10 @@ def editar_livros():
    )
   cursor = conexao.cursor()
 
-  sql = "UPDATE livros SET  titulo = %s WHERE id = %s"
-  dados = (titulo,id_livros)
+  sql = """UPDATE livros SET  titulo = %s, autor=%s, preco=%s, isbn=%s, descricao=%s 
+  WHERE id = %s"""
+  dados = (titulo, autor, preco.replace(",", "."), isbn, descricao, id_livros)
+
 
   cursor.execute(sql, dados)
   conexao.commit()
