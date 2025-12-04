@@ -18,13 +18,18 @@ from mysql.connector import connect
 def exercutar(): 
   listar_livros()
   cadastrar_livro()
-  apagar_livros()
-  editar_livros()
+  # apagar_livros()
+  # editar_livros()
 
 
 
 def cadastrar_livro():
   titulo = input("Digite o titulo do livro: ")
+  autor = input("Digite o autor: ")
+  preco = input("Digite o preço: ")
+  isbn = input("Digite o ISBN: ")
+  descricao = input("Digite a descrição: ")
+
   print("Abrindo conexão com o banco de dados...")
 
   conexao = connect(
@@ -37,15 +42,17 @@ def cadastrar_livro():
   
   cursor = conexao.cursor()
 
-  sql = "INSERT INTO livros (titulo) VALUES (%s)"
-  dados = (titulo,)
-  cursor.execute(sql, dados)
+  sql = """INSERT INTO livros (titulo, autor, preco, isbn, descricao)
+    VALUES (%s,%s, %s, %s, %s)"""
+  dados = (titulo,autor,preco,isbn,descricao)
+  cursor.execute(sql, dados,)
 
   conexao.commit()
   cursor.close()
   conexao.close()
 
   print("Livro cadastrado com sucesso !")
+ 
 
 
 def listar_livros(): 
@@ -57,7 +64,8 @@ def listar_livros():
        database="biblioteca",
    )
    cursor = conexao.cursor()
-   cursor.execute("SELECT id, titulo FROM livros")
+   cursor.execute("""SELECT id, titulo, autor, preco, isbn, descricao
+    FROM livros""")
 
    registros = cursor.fetchall()
 
@@ -68,7 +76,12 @@ def listar_livros():
    for r in registros:
      id = r[0]
      titulo= r[1]
-     print("ID: ",id, "\tTITULO: ", titulo)
+     autor = r[2]
+     preco = r[3]
+     isbn= r[4]
+     descricao = r[5]
+     print("ID: ",id, "\tTITULO: ", titulo , "\tAUTOR: ",autor, "\tPREÇO: R$",
+      preco, "\tISBN: ",isbn, "\tDESCRIÇÃO: ",descricao)
 
 
 
