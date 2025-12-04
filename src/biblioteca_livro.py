@@ -97,7 +97,7 @@ def editar_livros():
   cursor.close()
 
   if linhas == 0:
-    print("ID inexistente! Nenhum livro alterado")
+    print("ID inexistente! Nenhum livro alterad")
   else:
     print("Livro alterado com sucesso!")
   
