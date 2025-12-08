@@ -1,6 +1,7 @@
 # from src.mercado_categoria import executar 
-from src.biblioteca_livro import exercutar 
+from src.mercado_produto import executar
+
 
 
 if __name__ == "__main__":
-   exercutar()
+  executar()

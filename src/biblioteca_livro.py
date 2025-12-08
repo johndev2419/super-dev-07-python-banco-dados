@@ -1,4 +1,5 @@
-from mysql.connector import connect
+from src.repositorios import biblioteca_livro_repositorios
+
 
 
 # def conectar(): 
@@ -16,9 +17,9 @@ from mysql.connector import connect
 
 
 def exercutar(): 
-  listar_livros()
+  # listar_livros()
   # cadastrar_livro()
-  # apagar_livros()
+  apagar_livros()
   # editar_livros()
 
 
@@ -30,98 +31,55 @@ def cadastrar_livro():
   isbn = input("Digite o ISBN: ")
   descricao = input("Digite a descrição: ")
 
-  print("Abrindo conexão com o banco de dados...")
-
-  conexao = connect(
-       host = "127.0.0.1",
-       port = "3306",
-       user = "root",
-       password= "adimn",
-       database="biblioteca",
-   )
   
-  cursor = conexao.cursor()
 
-  sql = """INSERT INTO livros (titulo, autor, preco, isbn, descricao)
-    VALUES (%s,%s, %s, %s, %s)"""
-  dados = (titulo,autor,preco,isbn,descricao)
-  cursor.execute(sql, dados,)
-
-  conexao.commit()
-  cursor.close()
-  conexao.close()
+  biblioteca_livro_repositorios.cadastrar(titulo, autor, preco, isbn, descricao)
 
   print("Livro cadastrado com sucesso !")
  
 
 
 def listar_livros(): 
-   conexao = connect(
-       host = "127.0.0.1",
-       port = "3306",
-       user = "root",
-       password= "adimn",
-       database="biblioteca",
-   )
-   cursor = conexao.cursor()
-   cursor.execute("""SELECT id, titulo, autor, preco, isbn, descricao
-    FROM livros""")
-
-   registros = cursor.fetchall()
-
-   cursor.close()
-   conexao.close()
+   registros = biblioteca_livro_repositorios.obter_todos()
 
    print("\nLISTA DE LIVROS: ")
    for r in registros:
-     id = r[0]
-     titulo= r[1]
-     autor = r[2]
-     preco = r[3]
-     isbn= r[4]
-     descricao = r[5]
+     id= r["id"]
+     titulo = r["titulo"]
+     autor = r["autor"]
+     preco = r["preco"]
+     isbn = r["isbn"]
+     descricao = r["descricao"]
+     
      print("ID: ",id, "\tTITULO: ", titulo , "\tAUTOR: ",autor, "\tPREÇO: R$",
       preco, "\tISBN: ",isbn, "\tDESCRIÇÃO: ",descricao)
 
 
 
 def editar_livros():
-  listar_livros()
+    listar_livros()
 
-  id_livros= input("Digite o ID do livro que deseja editar: ")
+    id_livros = input("Digite o ID do livro que deseja editar: ")
 
-  titulo = input("Digite o novo titulo: ")
-  autor = input("Digite o novo autor: ")
-  preco = input("Digite o novo preço: ")
-  isbn = input("Ddigite o novo isbn: ")
-  descricao = input("Digite a nova descrição: ")
+    titulo = input("Digite o novo titulo: ")
+    autor = input("Digite o novo autor: ")
 
-  conexao = connect(
-       host = "127.0.0.1",
-       port = "3306",
-       user = "root",
-       password= "adimn",
-       database="biblioteca",
-   )
-  cursor = conexao.cursor()
+    preco = input("Digite o novo preço: ").replace(",", ".")
+    try:
+        preco = float(preco)
+    except ValueError:
+        print("Preço inválido!")
+        return
 
-  sql = """UPDATE livros SET  titulo = %s, autor=%s, preco=%s, isbn=%s, descricao=%s 
-  WHERE id = %s"""
-  dados = (titulo, autor, preco.replace(",", "."), isbn, descricao, id_livros)
+    isbn = input("Digite o novo isbn: ")
+    descricao = input("Digite a nova descrição: ")
 
+    linhas = biblioteca_livro_repositorios.editar(id_livros, titulo, autor, preco, isbn, descricao)
 
-  cursor.execute(sql, dados)
-  conexao.commit()
-
-  linhas = cursor.rowcount
-
-  cursor.close()
-  cursor.close()
-
-  if linhas == 0:
-    print("ID inexistente! Nenhum livro alterado")
-  else:
-    print("Livro alterado com sucesso!")
+    if linhas == 0:
+        print("ID inexistente! Nenhum livro alterado")
+    else:
+        print("Livro alterado com sucesso!")
 
 
 
@@ -130,29 +88,13 @@ def apagar_livros():
 
   id_livro = input("Digite o ID do livro que deseja apagar: ")
 
-  conexao = connect(
-       host = "127.0.0.1",
-       port = "3306",
-       user = "root",
-       password= "adimn",
-       database="biblioteca",
-   )
   
-  cursor = conexao.cursor()
-
-  sql = "DELETE FROM livros WHERE id = %s"
-  dados = (id_livro,)
-  cursor.execute(sql,dados)
-
-  conexao.commit()
-
-  linhas_afetadas = cursor.rowcount
+  linhas_afetadas = biblioteca_livro_repositorios.apagar(id_livro)
   if linhas_afetadas == 0 :
    print("ID informado não existente! Nada foi apagado.")
   else : 
     print("Livros apagados com sucesso!")
 
-  cursor.close()
-  cursor.close()
+  
 
 

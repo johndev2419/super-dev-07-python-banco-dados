@@ -1,11 +1,12 @@
-from mysql.connector import connect
+
+from src.repositorios import mercado_categoria_repositorio
 
 
 def executar(): 
-    # listar_categorias()
-    # criar_categoria()
+    listar_categorias()
+    criar_categoria()
     apagar_categoria()
-    # editar_categoria()
+    editar_categoria()
     print("obrigado")
 
 
@@ -13,26 +14,7 @@ def criar_categoria():
    nome = input("Digite o nome da categoria: ")
    print("Abrindo conexão com banco de dados ")
 
- # Abrir a conexão com banco de dados 
-   conexao = connect(
-       host = "127.0.0.1",
-       port = "3306",
-       user = "root",
-       password= "adimn",
-       database="mercado",
-   )
-
- # Criando um cursor para poder exercutar um BD
-   cursor = conexao.cursor()
- # Definir qual comando seráa executado
-   sql = "INSERT INTO categorias (nome) VALUES (%s)"
-   dados = (nome,)
-   cursor.execute(sql, dados)
- # Confirmar o comando (concretizar o comando de insert)
-   conexao.commit()
-
- # Fechar a conexão com banco de dados do cursor
-   cursor.close()
+   mercado_categoria_repositorio.cadastrar(nome)
 
    print("Categoria criada com sucesso")
 
@@ -43,27 +25,12 @@ def criar_categoria():
 # py main.py
 
 def listar_categorias(): 
-     print("Abrindo conexão coom bd")
-     conexao = connect(
-        host="127.0.0.1",
-        port="3306",
-        user="root",
-        password = "adimn",
-        database= "mercado",
-    )
-     
-     cursor = conexao.cursor()
+     categorias = mercado_categoria_repositorio.obter_todos()
+    
 
-     cursor.execute("SELECT id, nome FROM categorias")
-
-     registros = cursor.fetchall()
-
-     cursor.close()
-     cursor.close()
-
-     for registro in registros:
-         id = registro[0]
-         nome = registro[1]
+     for categoria in categorias:
+         id = categoria["id"]
+         nome = categoria["nome"]
          print("ID:", id, "\tNOME :", nome)
 
 
@@ -73,27 +40,7 @@ def editar_categoria():
     id = input("Digite o id que deseja editar: ")
     nome = input("digite o novo nome: ")
 
-    conexao = connect(
-        host="127.0.0.1",
-        port="3306",
-        user="root",
-        password = "adimn",
-        database= "mercado",
-    )
-
-
-    cursor = conexao.cursor()
-
-    sql = "UPDATE categorias Set nome = %s WHERE id = %s"
-    dados = (nome,id)
-
-    cursor.execute(sql,dados)
-
-    conexao.commit()
-
-    cursor.close()
-
-    conexao.close()
+    mercado_categoria_repositorio.editar(id, nome)
 
     print("Categoria alterada com sucesso")
 
@@ -104,36 +51,16 @@ def apagar_categoria():
 
     id = input("digite o id que deseja apagar: ")
 
-    print("Abrindo conexão coom bd")
-    conexao = connect(
-        host="127.0.0.1",
-        port="3306",
-        user="root",
-        password = "adimn",
-        database= "mercado",
-    )
-   
-    print("Conexão aberta com sucesso")
-    cursor  = conexao.cursor()
 
-
-    print("Apagando categoria")
-    sql = "DELETE FROM categorias WHERE id = %s"
-    dados = (id,)
-    cursor.execute(sql,dados)
-
-    conexao.commit()
-
-    linhas_afetadas = cursor.rowcount
+    linhas_afetadas = mercado_categoria_repositorio.apagar(id)
     if linhas_afetadas == 0:
         print("ID informado inexistente, tente novamente")
     else: 
         print("Categoria apagada com sucesso")
 
-    cursor.close()
-    conexao.close()
+    
 
-    print("Categoria apagada com sucesso")
+    
 
 
 
@@ -163,6 +90,26 @@ def apagar_categoria():
 # 11. Modificar o create 
 # 12. modificar o update
 # 13. modificar o list(commit github)
+#
+#
+#
+# 
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
 #
 #
 #
